@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Discounted Cards</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #0f172a;
+  color: white;
+  text-align: center;
+}
+header {
+  background: #111827;
+  padding: 40px;
+}
+h1 { margin: 0; font-size: 42px; }
+section { padding: 30px 20px; }
+.product {
+  background: #1e293b;
+  padding: 20px;
+  margin: 20px auto;
+  max-width: 350px;
+  border-radius: 12px;
+}
+button {
+  background: #22c55e;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+}
+button:disabled {
+  background: gray;
+  cursor: not-allowed;
+}
+input {
+  padding: 8px;
+  margin: 6px 0;
+  width: 90%;
+}
+.footer {
+  background: #111827;
+  padding: 20px;
+  font-size: 14px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>Discounted Cards</h1>
+  <p>Verified Discounted Gift Cards — Secure Checkout</p>
+</header>
+
+<section id="products"></section>
+
+<section>
+  <h2>Submit Order After Payment</h2>
+  <form id="orderForm">
+    <input type="text" id="orderId" placeholder="Order ID (auto generated)" readonly><br>
+    <input type="email" id="email" placeholder="Your Email" required><br>
+    <input type="text" id="txHash" placeholder="Payment Transaction Hash" required><br>
+    <button type="submit">Submit Order</button>
+  </form>
+  <p id="confirmation"></p>
+</section>
+
+<section>
+  <h2>How It Works</h2>
+  <p>1. Click Buy on available gift card.</p>
+  <p>2. Complete secure crypto checkout.</p>
+  <p>3. Submit your transaction hash.</p>
+  <p>4. Receive your digital code via email after confirmation.</p>
+</section>
+
+<div class="footer">
+  © 2026 Discounted Cards — Independent Gift Card Reseller
+</div>
+
+<script>
+const products = [
+  { name: "$100 Amazon Gift Card", price: "$80", stock: 3 },
+  { name: "$50 Walmart Gift Card", price: "$40", stock: 5 },
+  { name: "$25 Starbucks Gift Card", price: "$20", stock: 8 }
+];
+
+const productContainer = document.getElementById("products");
+
+function renderProducts() {
+  productContainer.innerHTML = "<h2>Available Inventory</h2>";
+  products.forEach((product, index) => {
+    const div = document.createElement("div");
+    div.className = "product";
+
+    div.innerHTML = `
+      <h3>${product.name}</h3>
+      <p>Price: ${product.price}</p>
+      <p>Remaining: <strong>${product.stock}</strong></p>
+      <button ${product.stock === 0 ? "disabled" : ""} onclick="buyProduct(${index})">
+        ${product.stock === 0 ? "Sold Out" : "Buy Now"}
+      </button>
+    `;
+
+    productContainer.appendChild(div);
+  });
+}
+
+function generateOrderId() {
+  return "DC-" + Math.random().toString(36).substring(2,10).toUpperCase();
+}
+
+function buyProduct(index) {
+  if (products[index].stock > 0) {
+    products[index].stock--;
+    renderProducts();
+    const orderId = generateOrderId();
+    document.getElementById("orderId").value = orderId;
+
+    // Redirect to compliant crypto processor link
+    window.open("PAYMENT_LINK_HERE", "_blank");
+  }
+}
+
+document.getElementById("orderForm").addEventListener("submit", function(e) {
+  e.preventDefault();
+
+  const email = document.getElementById("email").value;
+  const txHash = document.getElementById("txHash").value;
+  const orderId = document.getElementById("orderId").value;
+
+  const orderData = {
+    orderId,
+    email,
+    txHash,
+    timestamp: new Date().toISOString()
+  };
+
+  let orders = JSON.parse(localStorage.getItem("orders")) || [];
+  orders.push(orderData);
+  localStorage.setItem("orders", JSON.stringify(orders));
+
+  document.getElementById("confirmation").innerText =
+    "Order submitted successfully. You will receive your gift card after payment confirmation.";
+
+  this.reset();
+  document.getElementById("orderId").value = "";
+});
+
+renderProducts();
+</script>
+
+</body>
+</html>
